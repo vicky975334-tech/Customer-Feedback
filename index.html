@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EchoLoop — Customer Feedback &amp; Review Management System</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="style.css" />
+</head>
+<body class="antialiased selection:bg-indigo-100 selection:text-indigo-800">
+  <!-- Floating Pastel Aurora Background -->
+  <div class="bg-orb-container" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <!-- Sticky Glass Navbar -->
+  <header class="glass-nav sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 sm:h-18 gap-3">
+        <!-- Custom SVG Logo + Brand Name -->
+        <button id="brandLogoBtn" type="button" class="flex items-center gap-2.5 group text-left focus:outline-none">
+          <div class="logo-ring relative w-10 h-10 rounded-2xl bg-gradient-to-br from-indigo-600 via-sky-500 to-emerald-400 p-[2px] shadow-md shadow-indigo-500/20">
+            <div class="w-full h-full rounded-[14px] bg-white/95 flex items-center justify-center">
+              <svg width="24" height="24" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <defs>
+                  <linearGradient id="echoGrad" x1="2" y1="2" x2="30" y2="30" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#4F46E5" />
+                    <stop offset="55%" stop-color="#0EA5E9" />
+                    <stop offset="100%" stop-color="#10B981" />
+                  </linearGradient>
+                </defs>
+                <path d="M16 4C9.373 4 4 8.925 4 15C4 18.02 5.33 20.755 7.485 22.74L6.2 27.4C6.07 27.87 6.53 28.27 6.98 28.08L11.75 26.07C13.09 26.47 14.52 26.69 16 26.69C22.627 26.69 28 21.765 28 15.69C28 9.615 22.627 4 16 4Z" fill="url(#echoGrad)" fill-opacity="0.16" stroke="url(#echoGrad)" stroke-width="2.4" stroke-linejoin="round" />
+                <path d="M11 15.2C11 12.9 13.1 11 16 11C18.9 11 21 12.9 21 15.2" stroke="url(#echoGrad)" stroke-width="2.3" stroke-linecap="round" />
+                <circle cx="16" cy="17.2" r="2.3" fill="url(#echoGrad)" />
+              </svg>
+            </div>
+          </div>
+          <div>
+            <div class="flex items-center gap-1.5">
+              <span class="font-display text-xl font-extrabold tracking-tight text-slate-900 group-hover:text-indigo-600 transition-colors">Echo<span class="text-gradient-animated">Loop</span></span>
+              <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-indigo-50 text-indigo-600 border border-indigo-100">SQL Live</span>
+            </div>
+            <p class="text-[11px] font-medium text-slate-500 -mt-0.5 hidden sm:block">Customer Feedback &amp; Review Hub</p>
+          </div>
+        </button>
+
+        <!-- Desktop Navigation Pills -->
+        <nav class="hidden md:flex items-center gap-1.5 bg-white/60 p-1.5 rounded-2xl border border-white/80 shadow-sm" aria-label="Main navigation">
+          <button type="button" data-view="dashboard" class="nav-pill active flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-slate-700">
+            <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+            <span>Dashboard</span>
+          </button>
+          <button type="button" data-view="reviews" class="nav-pill flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-slate-700">
+            <i data-lucide="message-square-heart" class="w-4 h-4"></i>
+            <span>Reviews</span>
+            <span id="navReviewCount" class="ml-0.5 px-1.5 py-0.2 rounded-full text-xs bg-indigo-100 text-indigo-700 font-bold">0</span>
+          </button>
+          <button type="button" data-view="submit" class="nav-pill flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-slate-700">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+            <span>Submit Feedback</span>
+          </button>
+          <button type="button" data-view="sql" class="nav-pill flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-slate-700">
+            <i data-lucide="database" class="w-4 h-4"></i>
+            <span>SQL Database</span>
+          </button>
+        </nav>
+
+        <!-- Right CTA & Mobile Menu Toggle -->
+        <div class="flex items-center gap-2">
+          <button id="quickAddBtn" type="button" class="btn-primary hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold">
+            <i data-lucide="plus-circle" class="w-4 h-4"></i>
+            <span>New Review</span>
+          </button>
+          <button id="mobileMenuBtn" type="button" class="md:hidden btn-glass p-2.5 rounded-xl" aria-label="Toggle Menu">
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Dropdown Menu -->
+      <div id="mobileMenu" class="hidden md:hidden pb-4 pt-2 border-t border-slate-200/60">
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" data-view="dashboard" class="mobile-nav-pill nav-pill active flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-700">
+            <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+            <span>Dashboard</span>
+          </button>
+          <button type="button" data-view="reviews" class="mobile-nav-pill nav-pill flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-700">
+            <i data-lucide="message-square-heart" class="w-4 h-4"></i>
+            <span>Reviews</span>
+          </button>
+          <button type="button" data-view="submit" class="mobile-nav-pill nav-pill flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-700">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+            <span>Submit</span>
+          </button>
+          <button type="button" data-view="sql" class="mobile-nav-pill nav-pill flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-700">
+            <i data-lucide="database" class="w-4 h-4"></i>
+            <span>SQL DB</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+
+    <!-- ==================== VIEW 1: DASHBOARD ==================== -->
+    <section id="view-dashboard" class="view-section active space-y-6">
+      <!-- Hero Banner -->
+      <div class="glass-card rounded-3xl p-6 sm:p-8 relative overflow-hidden">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6 relative z-10">
+          <div class="space-y-2.5 max-w-2xl">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/80 border border-indigo-100 text-xs font-semibold text-indigo-700 shadow-sm">
+              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+              <span>Real-time Customer Sentiment &amp; SQL Sync Active</span>
+            </div>
+            <h1 class="font-display text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900 leading-tight">
+              Turn Every Customer Voice into <span class="text-gradient-animated">Actionable Growth</span>
+            </h1>
+            <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
+              Collect verified reviews, analyze sentiment trends, reply to customers in one click, and manage live SQL database records effortlessly.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-3">
+            <button id="heroSubmitBtn" type="button" class="btn-primary inline-flex items-center gap-2 px-5 py-3 rounded-2xl text-sm font-bold">
+              <i data-lucide="pen-line" class="w-4 h-4"></i>
+              <span>Write a Review</span>
+            </button>
+            <button id="heroSqlBtn" type="button" class="btn-glass inline-flex items-center gap-2 px-5 py-3 rounded-2xl text-sm font-semibold">
+              <i data-lucide="database" class="w-4 h-4 text-indigo-600"></i>
+              <span>Open SQL Console</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- KPI Cards Grid -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+        <!-- Total Reviews -->
+        <div class="glass-card glass-card-hover rounded-3xl p-5 stagger-item" style="animation-delay: 0.05s;">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Total Reviews</span>
+            <div class="w-10 h-10 rounded-2xl bg-indigo-100/80 text-indigo-600 flex items-center justify-center">
+              <i data-lucide="messages-square" class="w-5 h-5"></i>
+            </div>
+          </div>
+          <div class="flex items-baseline gap-2">
+            <span id="kpiTotal" class="font-display text-3xl font-extrabold text-slate-900">0</span>
+            <span class="text-xs font-semibold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">Live DB</span>
+          </div>
+          <p class="text-xs text-slate-500 mt-2">Stored in <span class="font-mono-code text-indigo-600">customer_reviews</span></p>
+        </div>
+
+        <!-- Average Rating -->
+        <div class="glass-card glass-card-hover rounded-3xl p-5 stagger-item" style="animation-delay: 0.10s;">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Average Rating</span>
+            <div class="w-10 h-10 rounded-2xl bg-amber-100/80 text-amber-500 flex items-center justify-center">
+              <i data-lucide="star" class="w-5 h-5 fill-amber-400"></i>
+            </div>
+          </div>
+          <div class="flex items-baseline gap-2">
+            <span id="kpiAvgRating" class="font-display text-3xl font-extrabold text-slate-900">0.0</span>
+            <span class="text-sm font-semibold text-slate-400">/ 5.0</span>
+          </div>
+          <div id="kpiStarPreview" class="flex items-center gap-0.5 mt-2 text-amber-400"></div>
+        </div>
+
+        <!-- Positive Sentiment -->
+        <div class="glass-card glass-card-hover rounded-3xl p-5 stagger-item" style="animation-delay: 0.15s;">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Positive Sentiment</span>
+            <div class="w-10 h-10 rounded-2xl bg-emerald-100/80 text-emerald-600 flex items-center justify-center">
+              <i data-lucide="smile-plus" class="w-5 h-5"></i>
+            </div>
+          </div>
+          <div class="flex items-baseline gap-2">
+            <span id="kpiPositive" class="font-display text-3xl font-extrabold text-slate-900">0%</span>
+            <span id="kpiNpsBadge" class="text-xs font-semibold text-sky-700 bg-sky-50 px-2 py-0.5 rounded-full">NPS +0</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-slate-200/70 mt-3 overflow-hidden">
+            <div id="kpiPositiveBar" class="h-full rounded-full bg-gradient-to-r from-emerald-400 to-teal-500 transition-all duration-700" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- Response Rate / Pending -->
+        <div class="glass-card glass-card-hover rounded-3xl p-5 stagger-item" style="animation-delay: 0.20s;">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Response Rate</span>
+            <div class="w-10 h-10 rounded-2xl bg-sky-100/80 text-sky-600 flex items-center justify-center">
+              <i data-lucide="reply" class="w-5 h-5"></i>
+            </div>
+          </div>
+          <div class="flex items-baseline gap-2">
+            <span id="kpiResponseRate" class="font-display text-3xl font-extrabold text-slate-900">0%</span>
+            <span id="kpiPendingText" class="text-xs font-semibold text-rose-600 bg-rose-50 px-2 py-0.5 rounded-full">0 pending</span>
+          </div>
+          <p class="text-xs text-slate-500 mt-2">Replies synced to <span class="font-mono-code text-sky-600">review_replies</span></p>
+        </div>
+      </div>
+
+      <!-- Charts Row -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="glass-card rounded-3xl p-5 sm:p-6 lg:col-span-7">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h2 class="font-display text-lg font-bold text-slate-900">Rating Distribution</h2>
+              <p class="text-xs text-slate-500">Breakdown of customer ratings from 1 to 5 stars</p>
+            </div>
+            <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100">Live Chart</span>
+          </div>
+          <div class="relative h-72 w-full">
+            <canvas id="ratingChart"></canvas>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-3xl p-5 sm:p-6 lg:col-span-5">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h2 class="font-display text-lg font-bold text-slate-900">Sentiment Overview</h2>
+              <p class="text-xs text-slate-500">Positive, neutral &amp; negative review split</p>
+            </div>
+            <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-100">Auto-Tagged</span>
+          </div>
+          <div class="relative h-72 w-full">
+            <canvas id="sentimentChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Feedback Preview -->
+      <div class="glass-card rounded-3xl p-5 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+          <div>
+            <h2 class="font-display text-lg font-bold text-slate-900">Latest Customer Reviews</h2>
+            <p class="text-xs text-slate-500">Most recent submissions synced with your SQL table</p>
+          </div>
+          <button id="viewAllReviewsBtn" type="button" class="btn-glass inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold">
+            <span>Manage All Reviews</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+        <div id="dashboardRecentList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: REVIEWS MANAGEMENT ==================== -->
+    <section id="view-reviews" class="view-section space-y-5">
+      <!-- Filter & Search Glass Toolbar -->
+      <div class="glass-card rounded-3xl p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="font-display text-2xl font-extrabold text-slate-900">Customer Reviews Hub</h2>
+            <p class="text-xs sm:text-sm text-slate-500">Search, filter, reply, moderate status, or edit customer feedback in real time.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="exportCsvBtn" type="button" class="btn-glass inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold">
+              <i data-lucide="download" class="w-4 h-4 text-emerald-600"></i>
+              <span>Export CSV</span>
+            </button>
+            <button id="reviewsAddBtn" type="button" class="btn-primary inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              <span>Add Review</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3">
+          <div class="relative lg:col-span-4">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input id="searchInput" type="text" placeholder="Search name, product, comment..." class="glass-input w-full pl-10 pr-4 py-2.5 rounded-xl text-sm text-slate-800 placeholder:text-slate-400" />
+          </div>
+          <div class="lg:col-span-2">
+            <select id="filterRating" class="glass-input w-full px-3.5 py-2.5 rounded-xl text-sm text-slate-700 font-medium">
+              <option value="all">All Ratings</option>
+              <option value="5">5 Stars Only</option>
+              <option value="4">4 Stars Only</option>
+              <option value="3">3 Stars Only</option>
+              <option value="2">2 Stars Only</option>
+              <option value="1">1 Star Only</option>
+            </select>
+          </div>
+          <div class="lg:col-span-2">
+            <select id="filterCategory" class="glass-input w-full px-3.5 py-2.5 rounded-xl text-sm text-slate-700 font-medium">
+              <option value="all">All Categories</option>
+              <option value="Product Quality">Product Quality</option>
+              <option value="Delivery">Delivery</option>
+              <option value="Customer Support">Customer Support</option>
+              <option value="UI/UX &amp; Website">UI/UX &amp; Website</option>
+              <option value="Pricing">Pricing</option>
+            </select>
+          </div>
+          <div class="lg:col-span-2">
+            <select id="filterStatus" class="glass-input w-full px-3.5 py-2.5 rounded-xl text-sm text-slate-700 font-medium">
+              <option value="all">All Status</option>
+              <option value="Published">Published</option>
+              <option value="Pending">Pending</option>
+              <option value="Flagged">Flagged</option>
+            </select>
+          </div>
+          <div class="lg:col-span-2">
+            <select id="sortBy" class="glass-input w-full px-3.5 py-2.5 rounded-xl text-sm text-slate-700 font-medium">
+              <option value="newest">Newest First</option>
+              <option value="highest">Highest Rating</option>
+              <option value="lowest">Lowest Rating</option>
+              <option value="helpful">Most Helpful</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 pt-1">
+          <span id="filterSummaryText">Showing 0 reviews</span>
+          <button id="resetFiltersBtn" type="button" class="text-indigo-600 hover:text-indigo-800 font-semibold hover:underline">Reset Filters</button>
+        </div>
+      </div>
+
+      <!-- Reviews Cards List -->
+      <div id="reviewsListContainer" class="space-y-4"></div>
+    </section>
+
+    <!-- ==================== VIEW 3: SUBMIT FEEDBACK ==================== -->
+    <section id="view-submit" class="view-section">
+      <div class="max-w-3xl mx-auto">
+        <div class="glass-card rounded-3xl p-6 sm:p-8 space-y-6">
+          <div class="text-center space-y-2">
+            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold border border-indigo-100">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+              <span>Customer Feedback Portal</span>
+            </div>
+            <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900">Share Your Experience</h2>
+            <p class="text-sm text-slate-600">Your review is saved instantly and generates a live SQL <span class="font-mono-code text-indigo-600">INSERT</span> record.</p>
+          </div>
+
+          <form id="feedbackForm" class="space-y-5">
+            <!-- Interactive Star Rating -->
+            <div class="glass-card rounded-2xl p-5 text-center bg-white/60">
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">Overall Rating *</label>
+              <div id="starRatingInput" class="flex items-center justify-center gap-2 sm:gap-3" role="radiogroup" aria-label="Star rating">
+                <button type="button" data-star="1" class="star-btn text-slate-300 p-1 focus:outline-none" aria-label="1 star">
+                  <svg class="w-9 h-9 sm:w-10 sm:h-10 fill-current" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                </button>
+                <button type="button" data-star="2" class="star-btn text-slate-300 p-1 focus:outline-none" aria-label="2 stars">
+                  <svg class="w-9 h-9 sm:w-10 sm:h-10 fill-current" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                </button>
+                <button type="button" data-star="3" class="star-btn text-slate-300 p-1 focus:outline-none" aria-label="3 stars">
+                  <svg class="w-9 h-9 sm:w-10 sm:h-10 fill-current" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                </button>
+                <button type="button" data-star="4" class="star-btn text-slate-300 p-1 focus:outline-none" aria-label="4 stars">
+                  <svg class="w-9 h-9 sm:w-10 sm:h-10 fill-current" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                </button>
+                <button type="button" data-star="5" class="star-btn selected p-1 focus:outline-none" aria-label="5 stars">
+                  <svg class="w-9 h-9 sm:w-10 sm:h-10 fill-current" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                </button>
+              </div>
+              <p id="starMoodLabel" class="text-sm font-bold text-indigo-600 mt-2.5">Outstanding! Loved every bit</p>
+            </div>
+
+            <!-- Name & Email -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="inputName" class="block text-xs font-bold text-slate-700 mb-1.5">Your Name *</label>
+                <input id="inputName" type="text" required placeholder="e.g., Aarav Patel" class="glass-input w-full px-4 py-2.5 rounded-xl text-sm text-slate-900" />
+              </div>
+              <div>
+                <label for="inputEmail" class="block text-xs font-bold text-slate-700 mb-1.5">Email Address *</label>
+                <input id="inputEmail" type="email" required placeholder="e.g., aarav@example.com" class="glass-input w-full px-4 py-2.5 rounded-xl text-sm text-slate-900" />
+              </div>
+            </div>
+
+            <!-- Category & Product -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="inputCategory" class="block text-xs font-bold text-slate-700 mb-1.5">Category *</label>
+                <select id="inputCategory" class="glass-input w-full px-4 py-2.5 rounded-xl text-sm text-slate-900 font-medium">
+                  <option value="Product Quality">Product Quality</option>
+                  <option value="Delivery">Delivery</option>
+                  <option value="Customer Support">Customer Support</option>
+                  <option value="UI/UX &amp; Website">UI/UX &amp; Website</option>
+                  <option value="Pricing">Pricing</option>
+                </select>
+              </div>
+              <div>
+                <label for="inputProduct" class="block text-xs font-bold text-slate-700 mb-1.5">Product / Service *</label>
+                <input id="inputProduct" type="text" required placeholder="e.g., EchoPods Pro / Web App" class="glass-input w-full px-4 py-2.5 rounded-xl text-sm text-slate-900" />
+              </div>
+            </div>
+
+            <!-- Review Title -->
+            <div>
+              <label for="inputTitle" class="block text-xs font-bold text-slate-700 mb-1.5">Review Headline *</label>
+              <input id="inputTitle" type="text" required placeholder="Summarize your experience in one line" class="glass-input w-full px-4 py-2.5 rounded-xl text-sm text-slate-900" />
+            </div>
+
+            <!-- Detailed Feedback -->
+            <div>
+              <label for="inputComment" class="block text-xs font-bold text-slate-700 mb-1.5">Detailed Review *</label>
+              <textarea id="inputComment" rows="4" required placeholder="Tell us what went great or what we can make even better..." class="glass-input w-full px-4 py-3 rounded-xl text-sm text-slate-900 resize-y"></textarea>
+            </div>
+
+            <!-- Quick Experience Tags -->
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-2">Highlight Tags (Optional)</label>
+              <div id="tagChipContainer" class="flex flex-wrap gap-2">
+                <button type="button" data-tag="Fast Delivery" class="tag-chip px-3 py-1.5 rounded-full text-xs font-semibold bg-white/80 border border-slate-200 text-slate-700">Fast Delivery</button>
+                <button type="button" data-tag="Great Quality" class="tag-chip px-3 py-1.5 rounded-full text-xs font-semibold bg-white/80 border border-slate-200 text-slate-700">Great Quality</button>
+                <button type="button" data-tag="Helpful Support" class="tag-chip px-3 py-1.5 rounded-full text-xs font-semibold bg-white/80 border border-slate-200 text-slate-700">Helpful Support</button>
+                <button type="button" data-tag="Value for Money" class="tag-chip px-3 py-1.5 rounded-full text-xs font-semibold bg-white/80 border border-slate-200 text-slate-700">Value for Money</button>
+                <button type="button" data-tag="Easy to Use" class="tag-chip px-3 py-1.5 rounded-full text-xs font-semibold bg-white/80 border border-slate-200 text-slate-700">Easy to Use</button>
+                <button type="button" data-tag="Needs Improvement" class="tag-chip px-3 py-1.5 rounded-full text-xs font-semibold bg-white/80 border border-slate-200 text-slate-700">Needs Improvement</button>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-end gap-3 pt-2">
+              <button id="clearFormBtn" type="button" class="btn-glass px-5 py-2.5 rounded-xl text-sm font-semibold">Clear Form</button>
+              <button type="submit" class="btn-primary inline-flex items-center gap-2 px-6 py-3 rounded-xl text-sm font-bold">
+                <i data-lucide="send" class="w-4 h-4"></i>
+                <span>Submit Feedback</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: SQL DATABASE STUDIO ==================== -->
+    <section id="view-sql" class="view-section space-y-5">
+      <!-- SQL Header & Export Controls -->
+      <div class="glass-card rounded-3xl p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold border border-emerald-200 mb-1.5">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            <span>MySQL / SQLite Compatible Live Engine</span>
+          </div>
+          <h2 class="font-display text-2xl font-extrabold text-slate-900">SQL Database Studio</h2>
+          <p class="text-xs sm:text-sm text-slate-600">Inspect live tables, run SQL queries on your feedback data, view real-time INSERT/UPDATE logs, and export a ready-to-import <span class="font-mono-code text-indigo-600">.sql</span> dump.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button id="copySqlDumpBtn" type="button" class="btn-glass inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold">
+            <i data-lucide="copy" class="w-4 h-4 text-indigo-600"></i>
+            <span>Copy SQL Dump</span>
+          </button>
+          <button id="downloadSqlBtn" type="button" class="btn-primary inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold">
+            <i data-lucide="file-code-2" class="w-4 h-4"></i>
+            <span>Download .SQL File</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Interactive SQL Query Runner -->
+      <div class="glass-card rounded-3xl p-5 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="font-display text-base font-bold text-slate-900 flex items-center gap-2">
+            <i data-lucide="terminal" class="w-4 h-4 text-indigo-600"></i>
+            <span>Interactive SQL Query Runner</span>
+          </h3>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" data-sql="SELECT id, customer_name, product, rating, sentiment, status FROM customer_reviews;" class="sql-preset btn-glass px-2.5 py-1 rounded-lg text-[11px] font-mono-code font-semibold">SELECT ALL</button>
+            <button type="button" data-sql="SELECT id, customer_name, product, rating, title FROM customer_reviews WHERE rating >= 4;" class="sql-preset btn-glass px-2.5 py-1 rounded-lg text-[11px] font-mono-code font-semibold">Rating &gt;= 4</button>
+            <button type="button" data-sql="SELECT id, customer_name, category, rating, status FROM customer_reviews WHERE status = 'Pending';" class="sql-preset btn-glass px-2.5 py-1 rounded-lg text-[11px] font-mono-code font-semibold">Pending Only</button>
+            <button type="button" data-sql="SELECT category, COUNT(*) AS total_reviews, AVG(rating) AS avg_rating FROM customer_reviews GROUP BY category;" class="sql-preset btn-glass px-2.5 py-1 rounded-lg text-[11px] font-mono-code font-semibold">GROUP BY Category</button>
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-3">
+          <textarea id="sqlQueryInput" rows="2" class="glass-input font-mono-code w-full px-4 py-3 rounded-2xl text-xs sm:text-sm text-indigo-950 font-medium">SELECT id, customer_name, product, rating, sentiment, status FROM customer_reviews;</textarea>
+          <button id="runSqlBtn" type="button" class="btn-primary sm:w-36 shrink-0 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl text-sm font-bold">
+            <i data-lucide="play" class="w-4 h-4"></i>
+            <span>Run SQL</span>
+          </button>
+        </div>
+
+        <!-- Query Output Table -->
+        <div class="rounded-2xl border border-slate-200/80 bg-white/80 overflow-hidden">
+          <div class="px-4 py-2 bg-slate-50/90 border-b border-slate-200/70 flex items-center justify-between text-xs">
+            <span id="sqlResultMeta" class="font-semibold text-slate-600">Query result ready</span>
+            <span class="font-mono-code text-[11px] text-emerald-600 font-semibold">200 OK</span>
+          </div>
+          <div id="sqlResultTableWrap" class="overflow-x-auto max-h-72"></div>
+        </div>
+      </div>
+
+      <!-- Schema & Live Transaction Log -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <!-- SQL Schema Preview -->
+        <div class="glass-card rounded-3xl p-5 sm:p-6 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-display text-base font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="table-properties" class="w-4 h-4 text-sky-600"></i>
+              <span>SQL Table Schema (MySQL)</span>
+            </h3>
+            <span class="text-[11px] font-semibold text-sky-700 bg-sky-50 px-2.5 py-0.5 rounded-full">Relational</span>
+          </div>
+          <pre id="sqlSchemaBlock" class="font-mono-code text-[11px] sm:text-xs leading-relaxed p-4 rounded-2xl bg-slate-50/95 border border-slate-200/80 text-slate-800 overflow-x-auto max-h-72"></pre>
+        </div>
+
+        <!-- Live SQL Transaction Log -->
+        <div class="glass-card rounded-3xl p-5 sm:p-6 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-display text-base font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="activity" class="w-4 h-4 text-emerald-600"></i>
+              <span>Live SQL Transaction Log</span>
+            </h3>
+            <button id="resetDemoDataBtn" type="button" class="text-xs font-semibold text-rose-600 hover:text-rose-700 hover:underline">Reset Demo DB</button>
+          </div>
+          <div id="sqlLogContainer" class="space-y-2 max-h-72 overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 mt-4">
+    <div class="glass-card rounded-2xl px-5 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <div class="flex items-center gap-2">
+        <span class="font-display font-bold text-slate-800">EchoLoop</span>
+        <span>&bull;</span>
+        <span>Customer Feedback &amp; Review Management System</span>
+      </div>
+      <div class="flex items-center gap-3">
+        <span>HTML &bull; CSS &bull; JS &bull; SQL Ready</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== REPLY / EDIT MODAL ==================== -->
+  <div id="actionModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/25 backdrop-blur-sm">
+    <div class="glass-card rounded-3xl w-full max-w-lg p-6 bg-white/95 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="modalTitle" class="font-display text-lg font-extrabold text-slate-900">Reply to Customer</h3>
+        <button id="closeModalBtn" type="button" class="p-1.5 rounded-xl hover:bg-slate-100 text-slate-500" aria-label="Close modal">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="modalBody" class="space-y-4"></div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST CONTAINER ==================== -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2.5 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
